@@ -152,6 +152,10 @@ class JSONPathRecursionError(JSONPathError, RecursionError):
         self.token = token
 
 
+class JSONPathOverflowError(JSONPathError):
+    """The exceptions raised when a float literal can't be converted to an integer."""
+
+
 class JSONPointerError(Exception):
     """Base class for all JSON Pointer errors."""
 

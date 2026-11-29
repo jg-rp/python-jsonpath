@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from typing import TYPE_CHECKING
 from typing import Callable
@@ -16,6 +17,8 @@ from typing import Union
 from jsonpath.function_extensions.filter_function import ExpressionType
 from jsonpath.function_extensions.filter_function import FilterFunction
 
+from .exceptions import JSONPathNameError
+from .exceptions import JSONPathOverflowError
 from .exceptions import JSONPathRecursionError
 from .exceptions import JSONPathSyntaxError
 from .exceptions import JSONPathTypeError
@@ -31,6 +34,7 @@ from .filter import FilterExpressionLiteral
 from .filter import FilterQuery
 from .filter import FloatLiteral
 from .filter import FunctionExtension
+from .filter import GroupExpression
 from .filter import InfixExpression
 from .filter import IntegerLiteral
 from .filter import ListLiteral
@@ -147,6 +151,12 @@ INVALID_NAME_SELECTOR_CHARS = [
     "\x1e",
     "\x1f",
 ]
+
+_RE_FLOAT = re.compile(
+    r"-?([1-9][0-9]*|0)\.[0-9]+(?:[eE][+-]?[0-9]+)?|-?([1-9][0-9]*|0)[eE]-[0-9]+"
+)
+
+_RE_INT = re.compile(r"-?([1-9][0-9]*|0)([eE]\+?[0-9]+)?")
 
 
 class Parser:
@@ -625,30 +635,45 @@ class Parser:
         token = stream.next()
         value = token.value
 
-        if self.env.strict and value.startswith("0") and len(value) > 1:
+        if self.env.strict and not _RE_INT.fullmatch(value):
             raise JSONPathSyntaxError("invalid integer literal", token=token)
 
         # Convert to float first to handle scientific notation.
-        return IntegerLiteral(value=int(float(value)))
+        f = float(value)
+        if f == math.inf:
+            raise JSONPathOverflowError(
+                "cannot convert float infinity to integer", token
+            )
+
+        return IntegerLiteral(value=int(f))
 
     def parse_float_literal(self, stream: TokenStream) -> BaseExpression:
         token = stream.next()
         value = token.value
 
-        if value.startswith("0") and len(value.split(".")[0]) > 1:
+        if self.env.strict and not _RE_FLOAT.fullmatch(value):
             raise JSONPathSyntaxError("invalid float literal", token=token)
 
         return FloatLiteral(value=float(value))
 
     def parse_prefix_expression(self, stream: TokenStream) -> BaseExpression:
-        token = stream.next()
-        assert token.kind == TOKEN_NOT
-        return PrefixExpression(
-            operator="!",
-            right=self.parse_filter_expression(
-                stream, precedence=self.PRECEDENCE_PREFIX
-            ),
-        )
+        stream.eat(TOKEN_NOT)
+        token = stream.current()
+        expr = self.parse_filter_expression(stream, precedence=self.PRECEDENCE_PREFIX)
+
+        if self.env.well_typed:
+            self._raise_for_not_compared(expr, token)
+
+        if self.env.strict and not isinstance(
+            expr, (FilterQuery, GroupExpression, FunctionExtension)
+        ):
+            raise JSONPathSyntaxError(
+                "logical not must  be followed by a query, "
+                "function or group expression",
+                token=token,
+            )
+
+        return PrefixExpression(operator="!", right=expr)
 
     def parse_infix_expression(
         self, stream: TokenStream, left: BaseExpression
@@ -680,6 +705,7 @@ class Parser:
 
     def parse_grouped_expression(self, stream: TokenStream) -> BaseExpression:
         _token = stream.eat(TOKEN_LPAREN)
+        expr_token = stream.current()
         expr = self.parse_filter_expression(stream)
 
         while stream.current().kind != TOKEN_RPAREN:
@@ -689,8 +715,11 @@ class Parser:
 
             expr = self.parse_infix_expression(stream, expr)
 
+        if self.env.well_typed:
+            self._raise_for_not_compared(expr, token=expr_token)
+
         stream.eat(TOKEN_RPAREN)
-        return expr
+        return GroupExpression(expr)
 
     def parse_absolute_query(self, stream: TokenStream) -> BaseExpression:
         root = stream.next()  # Could be TOKEN_ROOT or TOKEN_PSEUDO_ROOT
@@ -873,8 +902,12 @@ class Parser:
     def _raise_for_non_comparable_function(
         self, expr: BaseExpression, token: Token
     ) -> None:
-        if isinstance(expr, FilterQuery) and not expr.path.singular_query():
-            raise JSONPathTypeError("non-singular query is not comparable", token=token)
+        if isinstance(expr, FilterQuery):
+            if not expr.path.singular_query():
+                raise JSONPathTypeError(
+                    "non-singular query is not comparable", token=token
+                )
+            return
 
         if isinstance(expr, FunctionExtension):
             func = self.env.function_extensions.get(expr.name)
@@ -885,9 +918,38 @@ class Parser:
                 raise JSONPathTypeError(
                     f"result of {expr.name}() is not comparable", token
                 )
+            return
+
+        if isinstance(expr, GroupExpression):
+            raise JSONPathTypeError("expression is not comparable", token)
 
     def _raise_for_leading_zero(self, token: Token) -> None:
         if (
             len(token.value) > 1 and token.value.startswith("0")
         ) or token.value.startswith("-0"):
             raise JSONPathSyntaxError("leading zero in index selector", token=token)
+
+    def _raise_for_not_compared(self, expr: BaseExpression, token: Token) -> None:
+        if isinstance(expr, FilterExpressionLiteral):
+            raise JSONPathSyntaxError(
+                "filter expression literals must be compared",
+                token=token,
+            )
+
+        if isinstance(expr, FunctionExtension):
+            func = self.env.function_extensions.get(expr.name)
+
+            if not func:
+                raise JSONPathNameError(
+                    f"unknown function {expr.name!r}",
+                    token=token,
+                )
+
+            if (
+                isinstance(func, FilterFunction)
+                and func.return_type == ExpressionType.VALUE
+            ):
+                raise JSONPathTypeError(
+                    f"result of {expr.name!r} must be compared",
+                    token=token,
+                )

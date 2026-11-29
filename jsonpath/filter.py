@@ -272,6 +272,35 @@ class ListLiteral(BaseExpression):
         self.items = children
 
 
+class GroupExpression(BaseExpression):
+    """A parenthesized expression."""
+
+    __slots__ = ("expr",)
+
+    def __init__(self, expr: BaseExpression) -> None:
+        self.expr = expr
+        super().__init__()
+
+    def __str__(self) -> str:
+        return str(self.expr)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, GroupExpression) and self.expr == other.expr
+
+    def evaluate(self, context: FilterContext) -> object:
+        return self.expr.evaluate(context)
+
+    async def evaluate_async(self, context: FilterContext) -> object:
+        return await self.expr.evaluate_async(context)
+
+    def children(self) -> List[BaseExpression]:
+        return [self.expr]
+
+    def set_children(self, children: List[BaseExpression]) -> None:
+        assert len(children) == 1
+        self.expr = children[0]
+
+
 class PrefixExpression(BaseExpression):
     """An expression composed of a prefix operator and another expression."""
 
@@ -376,6 +405,7 @@ PRECEDENCE_LOWEST = 1
 PRECEDENCE_LOGICAL_OR = 3
 PRECEDENCE_LOGICAL_AND = 4
 PRECEDENCE_PREFIX = 7
+PRECEDENCE_HIGHEST = 9
 
 
 class FilterExpression(BaseExpression):
