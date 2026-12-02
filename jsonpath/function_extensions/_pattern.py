@@ -32,6 +32,8 @@ class AbstractRegexFilterFunction(FilterFunction):
             instance of `LRUCache`.
         check_iregexp: When `True`, check regular expression patterns for
             I-Regexp compliance.
+
+            **New in version 2.3.0**
     """
 
     arg_types: Sequence[ExpressionType] = [ExpressionType.VALUE, ExpressionType.VALUE]
