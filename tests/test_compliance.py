@@ -19,14 +19,17 @@ from ._cts_case import Case
 
 # CTS tests that are expected to fail when JSONPathEnvironment.strict is False.
 XFAIL_INVALID = {
+    "basic, empty query",
     "basic, name shorthand, hyphen",
     "basic, no leading whitespace",
     "basic, no trailing whitespace",
     "basic, root node identifier in brackets without filter selector",
+    "basic, wildcard shorthand without dot",
     "filter, equals number, invalid 00",
     "filter, equals number, invalid leading 0",
     "filter, true, incorrectly capitalized",
     "filter, false, incorrectly capitalized",
+    "filter, not not exists",
     "filter, null, incorrectly capitalized",
     "name selector, double quotes, single high surrogate",
     "name selector, double quotes, single low surrogate",

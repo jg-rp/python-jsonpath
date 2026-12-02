@@ -132,8 +132,16 @@ class JSONPath:
             )
         ]
 
+        i = 0
         for segment in self.segments:
-            matches = segment.resolve(matches)
+            # Guard against potential `RecursionError` from deeply nested generator
+            # functions.
+            i += 1  # noqa: SIM113
+
+            if i % 100:
+                matches = segment.resolve(matches)
+            else:
+                matches = list(segment.resolve(matches))
 
         return matches
 

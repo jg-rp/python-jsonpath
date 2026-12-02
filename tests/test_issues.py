@@ -2,6 +2,10 @@ import pytest
 
 from jsonpath import JSONPatch
 from jsonpath import JSONPatchError
+from jsonpath import JSONPathEnvironment
+from jsonpath import JSONPathOverflowError
+from jsonpath import JSONPathSyntaxError
+from jsonpath import JSONPathTypeError
 from jsonpath import JSONPointerIndexError
 from jsonpath import findall
 from jsonpath import pointer
@@ -131,3 +135,63 @@ def test_issue_124() -> None:
 
     assert findall(query, data) == want
     assert findall(query_raw, data) == want
+
+
+def test_jsonpath_rfc9535_issue_37() -> None:
+    findall("$" + ".a" * 1000, {})
+    findall("$" + "..a" * 1000, {})
+
+
+def test_jsonpath_rfc9535_issue_38() -> None:
+    with pytest.raises(JSONPathOverflowError):
+        WELL_TYPED_ENV.compile("$[?@ == 1e400]")
+
+
+WELL_TYPED_ENV = JSONPathEnvironment(well_typed=True, strict=True)
+
+
+def test_jsonpath_rfc9535_issue_39() -> None:
+    WELL_TYPED_ENV.compile("$[?@ == 0e1]")
+    WELL_TYPED_ENV.compile("$[?@ == 0E1]")
+    WELL_TYPED_ENV.compile("$[?@ == 0e-0027]")
+
+    with pytest.raises(JSONPathSyntaxError):
+        WELL_TYPED_ENV.compile("$[?@ == -01]")
+
+    with pytest.raises(JSONPathSyntaxError):
+        WELL_TYPED_ENV.compile("$[?@ == -00.5]")
+
+    with pytest.raises(JSONPathSyntaxError):
+        WELL_TYPED_ENV.compile("$[?@ == -01e1]")
+
+
+def test_jsonpath_rfc9535_issue_41() -> None:
+    with pytest.raises(JSONPathTypeError):
+        WELL_TYPED_ENV.compile("$[?(@.a)==1]")
+
+    with pytest.raises(JSONPathSyntaxError):
+        WELL_TYPED_ENV.compile("$[?(1)==1]")
+
+    with pytest.raises(JSONPathTypeError):
+        WELL_TYPED_ENV.compile("$[?(@.a==1)==true]")
+
+    with pytest.raises(JSONPathSyntaxError):
+        WELL_TYPED_ENV.compile("$[?!!@]")
+
+    with pytest.raises(JSONPathSyntaxError):
+        WELL_TYPED_ENV.compile("$[?!true]")
+
+    with pytest.raises(JSONPathSyntaxError):
+        WELL_TYPED_ENV.compile("$[?!(true)]")
+
+    WELL_TYPED_ENV.compile("$[?!((true==true))]")
+
+
+def test_jsonpath_rfc9535_issue_40() -> None:
+    WELL_TYPED_ENV.compile("$.a中")
+
+
+def test_jsonpath_rfc9535_issue_42() -> None:
+    # `length` must be compared
+    with pytest.raises(JSONPathTypeError):
+        WELL_TYPED_ENV.compile("$[?!length(@)]")

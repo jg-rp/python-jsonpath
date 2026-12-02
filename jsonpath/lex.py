@@ -89,12 +89,12 @@ class Lexer:
 
     strict_key_pattern = (
         r"[\u0080-\uD7FF\uE000-\U0010FFFFa-zA-Z_]"
-        r"[\u0080-\u10FFFF\uE000-\U0010FFFFa-zA-Z0-9_]*"
+        r"[\u0080-\uD7FF\uE000-\U0010FFFFa-zA-Z0-9_]*"
     )
 
     key_pattern = (
         r"[\u0080-\uD7FF\uE000-\U0010FFFFa-zA-Z_]"
-        r"[\u0080-\u10FFFF\uE000-\U0010FFFFa-zA-Z0-9_-]*"
+        r"[\u0080-\uD7FF\uE000-\U0010FFFFa-zA-Z0-9_-]*"
     )
 
     # ! or `not`
