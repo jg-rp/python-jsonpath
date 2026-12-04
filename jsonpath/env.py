@@ -100,7 +100,7 @@ class JSONPathEnvironment:
 
     Attributes:
         pseudo_root_token (str): The pattern used to select a "fake" root node, one
-            level above the real root node.
+            level above the real root node. Defaults to `"^"`.
         filter_context_token (str): The pattern used to select extra filter context
             data. Defaults to `"_"`.
         intersection_token (str): The pattern used as the intersection operator.
@@ -168,7 +168,7 @@ class JSONPathEnvironment:
 
         self.strict: bool = strict
         """When `True`, follow RFC 9535 strictly.
-        
+
         This includes things like enforcing a leading root identifier and
         ensuring there's no leading or trailing whitespace when parsing a
         JSONPath query.
