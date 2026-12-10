@@ -195,3 +195,11 @@ def test_jsonpath_rfc9535_issue_42() -> None:
     # `length` must be compared
     with pytest.raises(JSONPathTypeError):
         WELL_TYPED_ENV.compile("$[?!length(@)]")
+
+
+def test_issue_147() -> None:
+    p = pointer.RelativeJSONPointer("0#").to("/foo/0")
+    assert p.resolve({"foo": ["bar", "baz"]}) == 0
+
+    p = pointer.RelativeJSONPointer("0-1#").to("/foo/1")
+    assert p.resolve({"foo": ["bar", "baz"]}) == 0
