@@ -406,6 +406,7 @@ class Parser:
                 env=self.env,
                 token=token,
                 name=token.value,
+                singular=True,
             )
 
         if token.kind == TOKEN_KEY_NAME:
@@ -441,7 +442,7 @@ class Parser:
         selectors: List[JSONPathSelector] = []
 
         while True:
-            stream.skip_whitespace()
+            ws = stream.skip_whitespace()
             token = stream.current()
 
             if token.kind == TOKEN_RBRACKET:
@@ -455,11 +456,13 @@ class Parser:
                     selectors.append(self.parse_slice(stream))
                 else:
                     self._raise_for_leading_zero(token)
+                    singular = not ws and stream.peek().kind != TOKEN_WHITESPACE
                     selectors.append(
                         IndexSelector(
                             env=self.env,
                             token=token,
                             index=int(token.value),
+                            singular=singular,
                         )
                     )
                     stream.next()
@@ -467,11 +470,13 @@ class Parser:
                 TOKEN_DOUBLE_QUOTE_STRING,
                 TOKEN_SINGLE_QUOTE_STRING,
             ):
+                singular = not ws and stream.peek().kind != TOKEN_WHITESPACE
                 selectors.append(
                     NameSelector(
                         env=self.env,
                         token=token,
                         name=self._decode_string_literal(token),
+                        singular=singular,
                     ),
                 )
                 stream.next()

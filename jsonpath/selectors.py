@@ -57,11 +57,22 @@ class JSONPathSelector(ABC):
 class NameSelector(JSONPathSelector):
     """Select at most one object member value given an object member name."""
 
-    __slots__ = ("name",)
+    __slots__ = ("name", "singular")
 
-    def __init__(self, *, env: JSONPathEnvironment, token: Token, name: str) -> None:
+    def __init__(
+        self,
+        *,
+        env: JSONPathEnvironment,
+        token: Token,
+        name: str,
+        singular: bool = False,
+    ) -> None:
         super().__init__(env=env, token=token)
         self.name = name
+
+        # Indicates that this selector **could** be valid in a singular query.
+        # It does not have surrounding whitespace.
+        self.singular = singular
 
     def __str__(self) -> str:
         return canonical_string(self.name)
@@ -96,7 +107,7 @@ class NameSelector(JSONPathSelector):
 class IndexSelector(JSONPathSelector):
     """Select at most one array element value given an index."""
 
-    __slots__ = ("index", "_as_key")
+    __slots__ = ("index", "_as_key", "singular")
 
     def __init__(
         self,
@@ -104,6 +115,7 @@ class IndexSelector(JSONPathSelector):
         env: JSONPathEnvironment,
         token: Token,
         index: int,
+        singular: bool = False,
     ) -> None:
         if index < env.min_int_index or index > env.max_int_index:
             raise JSONPathIndexError("index out of range", token=token)
@@ -111,6 +123,10 @@ class IndexSelector(JSONPathSelector):
         super().__init__(env=env, token=token)
         self.index = index
         self._as_key = str(self.index)
+
+        # Indicates that this selector **could** be valid in a singular query.
+        # It does not have surrounding whitespace.
+        self.singular = singular
 
     def __str__(self) -> str:
         return str(self.index)

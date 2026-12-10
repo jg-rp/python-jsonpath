@@ -1,8 +1,16 @@
 # Python JSONPath Change Log
 
-## Version 2.3.1 (unreleased)
+## Version 2.4.0 (unreleased)
 
 **Fixes**
+
+- Added the `escape_anchors` argument to `jsonpath.function_extensions.Match` and `jsonpath.function_extensions.Search` for controlling `^` and `$` behavior in regular expression patterns.
+
+  RFC 9535 requires `^` and `$` to be treated as normal characters (outside character classes).
+
+  `escape_anchors` defaults to `False`, meaning we continue to treat `^` and `$` as anchors. This will continue to be the default behavior for Python JSONPath until the next major release.
+
+- Fixed whitespace detection in JSONPath singular queries (query expressions either side of a comparison operator must be singular queries). We now raise an exception if there's whitespace in singular queries using bracket notation.
 
 - Fixed detection of JSONPath function expressions with a `ValueType` result that are not part of a comparison expression. Previously we allowed `ValueType` functions without a comparison if they were part of a prefix expression. Now we raise a `JSONPathTypeError`, as required by RFC 9535.
 

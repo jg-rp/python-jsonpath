@@ -242,10 +242,13 @@ class JSONPath:
             if isinstance(segment, JSONPathRecursiveDescentSegment):
                 return False
 
-            if len(segment.selectors) == 1 and isinstance(
-                segment.selectors[0], (NameSelector, IndexSelector)
-            ):
-                continue
+            if len(segment.selectors) == 1:
+                selector = segment.selectors[0]
+                if (
+                    isinstance(selector, (NameSelector, IndexSelector))
+                    and selector.singular
+                ):
+                    continue
 
             return False
 
