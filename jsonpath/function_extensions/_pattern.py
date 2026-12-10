@@ -31,9 +31,9 @@ class AbstractRegexFilterFunction(FilterFunction):
         thread_safe: When `True`, use a `ThreadSafeLRUCache` instead of an
             instance of `LRUCache`.
         check_iregexp: When `True`, check regular expression patterns for
-            I-Regexp compliance.
-
-            **New in version 2.3.0**
+            I-Regexp compliance and follow I-Regexp semantics. **New in version 2.3.0**.
+        escape_anchors: When True, treat ``^`` and ``$`` as normal characters.
+            **New in version 2.4.0**.
     """
 
     arg_types: Sequence[ExpressionType] = [ExpressionType.VALUE, ExpressionType.VALUE]
@@ -46,17 +46,19 @@ class AbstractRegexFilterFunction(FilterFunction):
         debug: bool = False,
         thread_safe: bool = False,
         check_iregexp: bool = REGEX_AVAILABLE,
+        escape_anchors: bool = False,
     ):
-        self.cache: LRUCache[str, Optional[re.Pattern]] = (  # type: ignore
+        self.cache: LRUCache[str, Optional[re.Pattern[str]]] = (
             ThreadSafeLRUCache(capacity=cache_capacity)
             if thread_safe
             else LRUCache(capacity=cache_capacity)
         )
 
         self.check_iregexp = check_iregexp
+        self.escape_anchors = escape_anchors
         self.debug = debug
 
-    def check_cache(self, pattern: str) -> Optional[re.Pattern]:  # type: ignore
+    def check_cache(self, pattern: str) -> Optional[re.Pattern[str]]:
         """Return a compiled re pattern if `pattern` is valid, or `None` otherwise."""
         try:
             _pattern = self.cache[pattern]
@@ -68,8 +70,12 @@ class AbstractRegexFilterFunction(FilterFunction):
                     ) from None
                 _pattern = None
             else:
-                if REGEX_AVAILABLE:
-                    pattern = map_iregexp(pattern, escape_anchors=False, wrap=False)
+                if self.check_iregexp:
+                    pattern = map_iregexp(
+                        pattern,
+                        escape_anchors=self.escape_anchors,
+                        wrap=False,
+                    )
 
                 try:
                     _pattern = re.compile(pattern)

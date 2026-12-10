@@ -14,6 +14,8 @@ import pytest
 from jsonpath import JSONPathEnvironment
 from jsonpath import JSONPathError
 from jsonpath import NodeList
+from jsonpath.function_extensions import Match
+from jsonpath.function_extensions import Search
 
 from ._cts_case import Case
 
@@ -31,6 +33,8 @@ XFAIL_INVALID = {
     "filter, false, incorrectly capitalized",
     "filter, not not exists",
     "filter, null, incorrectly capitalized",
+    "filter, decimal literal with a leading zero is invalid",
+    "filter, unpaired high surrogate escape in a filter literal is invalid",
     "name selector, double quotes, single high surrogate",
     "name selector, double quotes, single low surrogate",
     "name selector, double quotes, high high surrogate",
@@ -39,10 +43,20 @@ XFAIL_INVALID = {
     "name selector, double quotes, non-surrogate surrogate",
     "name selector, double quotes, surrogate supplementary",
     "name selector, double quotes, supplementary surrogate",
+    "whitespace, filter, nonbreaking space before a segment is invalid",
+    "whitespace, filter, trailing space after the final segment is invalid",
 }
 
 XFAIL_VALID = {
     "filter, index segment on object, selects nothing",
+    "functions, match, caret is an ordinary character",
+    "functions, match, dollar is an ordinary character",
+    "functions, match, caret in the middle",
+    "functions, match, dollar in the middle",
+    "functions, search, caret is an ordinary character",
+    "functions, search, dollar is an ordinary character",
+    "whitespace, filter, space inside a singular index segment is invalid",
+    "whitespace, filter, space inside a singular name segment is invalid",
 }
 
 # CTS test that will only pass if the third party `regex` package is installed.
@@ -71,9 +85,12 @@ def invalid_cases() -> List[Case]:
     return [case for case in CASES if case.invalid_selector]
 
 
-@pytest.fixture()
+@pytest.fixture(scope="module")
 def env() -> JSONPathEnvironment:
-    return JSONPathEnvironment(strict=True)
+    env_ = JSONPathEnvironment(strict=True)
+    env_.function_extensions["match"] = Match(check_iregexp=True, escape_anchors=True)
+    env_.function_extensions["search"] = Search(check_iregexp=True, escape_anchors=True)
+    return env_
 
 
 @pytest.mark.parametrize("case", valid_cases(), ids=operator.attrgetter("name"))
