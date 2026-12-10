@@ -27,8 +27,38 @@ This guide first introduces the standard JSONPath syntax (see the RFC for the fo
             self.function_extensions["startswith"] = StartsWith()
 
 
-    jsonpath = MyJSONPathEnvironment()
-    query = jsonpath.compile("...")
+    jp = MyJSONPathEnvironment()
+    query = jp.compile("...")
+    ```
+
+??? info "I-Regexp and the `match` and `search` functions."
+
+    According to I-Regexp (RFC 9485) - which is used by JSONPath's standard `match` and `search` functions - `^` and `$` must be treated as normal characters when they appear outside character classes, not anchors.
+
+    The default behavior of Python JSONPath version 2 is to treat `^` and `$` as anchors, deviating from the JSONPath standard, even when `strict=True`.
+
+    Python JSONPath version 2.4.0 introduced the `escape_anchors` argument to `jsonpath.function_extensions.Match` and `jsonpath.function_extensions.Search` for controlling `^` and `$` behavior in regular expression patterns.
+
+    Python JSONPath version 3 (unreleased) and later changes the default behavior of `^` and `$`
+    to follow RFC 9485 strictly. This example shows how you can opt-in to strict I-Regexp compliance with version 2.4.0 or later.
+
+    ```python
+    from jsonpath import JSONPathEnvironment
+    from jsonpath.function_extensions import Match, Search
+
+
+    class MyJSONPathEnvironment(JSONPathEnvironment):
+        def __init__(self) -> None:
+            super().__init__(strict=True)
+
+        def setup_function_extensions(self) -> None:
+            super().setup_function_extensions()
+            self.function_extensions["match"] = Match(check_iregexp=True, escape_anchors=True)
+            self.function_extensions["search"] = Search(check_iregexp=True, escape_anchors=True)
+
+
+    jp = MyJSONPathEnvironment()
+    query = jp.compile("$.foo")
     ```
 
 ## JSONPath Terminology
