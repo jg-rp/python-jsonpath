@@ -293,6 +293,7 @@ def test_non_standard_property_pointer() -> None:
 
 def test_non_standard_index_pointer() -> None:
     data = {"foo": {"bar": [1, 2, 3], "#baz": "hello"}}
+    assert JSONPointer("/foo/bar/#0").resolve(data) == 0
     assert JSONPointer("/foo/bar/#1").resolve(data) == 1
     with pytest.raises(JSONPointerIndexError):
         JSONPointer("/foo/bar/#9").resolve(data)

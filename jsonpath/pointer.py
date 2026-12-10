@@ -182,7 +182,7 @@ class JSONPointer:
         # For the benefit of `RelativeJSONPointer.to()`, treat keys starting with a `#`
         # and followed by a valid index as an "index pointer". If `int(key[1:])` is
         # less than `len(obj)`, return the index.
-        if re.match(r"#[1-9]\d*", key):
+        if re.fullmatch(r"#(?:0|[1-9]\d*)", key):
             _index = int(key[1:])
             if _index >= len(obj):
                 raise JSONPointerIndexError(f"index out of range: {_index}") from err
@@ -465,7 +465,7 @@ RE_RELATIVE_POINTER = re.compile(
 class RelativeJSONPointer:
     """A Relative JSON Pointer.
 
-    See https://www.ietf.org/id/draft-hha-relative-json-pointer-00.html
+    See https://json-schema.org/draft/2020-12/relative-json-pointer
 
     Args:
         rel: A string following Relative JSON Pointer syntax.
@@ -606,6 +606,8 @@ class RelativeJSONPointer:
             parts.extend(self.pointer.parts)
         else:
             assert self.pointer == "#"
+            # Use our non-standard "current key" syntax to build a pointer
+            # resolving to an index instead of a value.
             parts[-1] = f"#{parts[-1]}"
 
         return JSONPointer.from_parts(

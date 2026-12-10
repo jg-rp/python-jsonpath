@@ -4,17 +4,19 @@
 
 **Fixes**
 
-- Fixed detection of function expressions with a `ValueType` result that are not part of a comparison expression. Previously we allowed `ValueType` functions without a comparison if they were part of a prefix expression. Now we raise a `JSONPathTypeError`, as required by RFC 9535.
+- Fixed detection of JSONPath function expressions with a `ValueType` result that are not part of a comparison expression. Previously we allowed `ValueType` functions without a comparison if they were part of a prefix expression. Now we raise a `JSONPathTypeError`, as required by RFC 9535.
 
-- Fixed a typo in the regular expression used for scanning shorthand names. Previously we were rejecting some names containing characters in the Unicode BMP.
+- Fixed a typo in the regular expression used for scanning JSONPath shorthand names. Previously we were rejecting some names containing characters in the Unicode BMP.
 
-- Fixed parsing of some int and float literal corner cases involving leading zeros.
+- Fixed parsing of some JSONPath int and float literal corner cases involving leading zeros.
 
 - Added `JSONPathOverflowError`, which is now raised when extremely large integer literals can't be parsed. Previously a standard `OverflowError` was raised in such cases.
 
 - Fixed handling of JSONPath expressions with many segments (hundreds). Previously we would get a `RecursionError` at evaluation time from deeply nested generator functions. Now we materialize internal node lists every 100 segments to avoid the recursion error.
 
-- Fixed handling of `logical-not-op`. We now raise a `JSONPathSyntaxError` when `!` is not followed by a parenthesized expression, filter query or function expression.
+- Fixed handling of JSONPath `logical-not-op`. We now raise a `JSONPathSyntaxError` when `!` is not followed by a parenthesized expression, filter query or function expression.
+
+- Fixed non-standard JSON Pointer index syntax to accept `#0`. See [#147](https://github.com/jg-rp/python-jsonpath/issues/147).
 
 ## 2.3.0
 
