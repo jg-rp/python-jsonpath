@@ -1,6 +1,6 @@
 # Python JSONPath Change Log
 
-## Version 2.4.0 (unreleased)
+## Version 2.4.0
 
 **Fixes**
 
