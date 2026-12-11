@@ -19,9 +19,9 @@ from .exceptions import JSONPatchTestFailure
 from .exceptions import JSONPathError
 from .exceptions import JSONPathIndexError
 from .exceptions import JSONPathNameError
-from .exceptions import JSONPathOverflowError
 from .exceptions import JSONPathSyntaxError
 from .exceptions import JSONPathTypeError
+from .exceptions import JSONPathValueError
 from .exceptions import JSONPointerError
 from .exceptions import JSONPointerIndexError
 from .exceptions import JSONPointerKeyError
@@ -64,7 +64,7 @@ __all__ = (
     "JSONPathIndexError",
     "JSONPathMatch",
     "JSONPathNameError",
-    "JSONPathOverflowError",
+    "JSONPathValueError",
     "JSONPathSyntaxError",
     "JSONPathTypeError",
     "JSONPointer",
