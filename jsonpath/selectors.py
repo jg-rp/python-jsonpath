@@ -117,9 +117,6 @@ class IndexSelector(JSONPathSelector):
         index: int,
         singular: bool = False,
     ) -> None:
-        if index < env.min_int_index or index > env.max_int_index:
-            raise JSONPathIndexError("index out of range", token=token)
-
         super().__init__(env=env, token=token)
         self.index = index
         self._as_key = str(self.index)

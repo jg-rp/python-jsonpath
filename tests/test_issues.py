@@ -3,9 +3,9 @@ import pytest
 from jsonpath import JSONPatch
 from jsonpath import JSONPatchError
 from jsonpath import JSONPathEnvironment
-from jsonpath import JSONPathOverflowError
 from jsonpath import JSONPathSyntaxError
 from jsonpath import JSONPathTypeError
+from jsonpath import JSONPathValueError
 from jsonpath import JSONPointerIndexError
 from jsonpath import findall
 from jsonpath import pointer
@@ -143,7 +143,7 @@ def test_jsonpath_rfc9535_issue_37() -> None:
 
 
 def test_jsonpath_rfc9535_issue_38() -> None:
-    with pytest.raises(JSONPathOverflowError):
+    with pytest.raises(JSONPathValueError):
         WELL_TYPED_ENV.compile("$[?@ == 1e400]")
 
 

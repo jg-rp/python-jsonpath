@@ -18,7 +18,7 @@
 
 - Fixed parsing of some JSONPath int and float literal corner cases involving leading zeros.
 
-- Added `JSONPathOverflowError`, which is now raised when extremely large integer literals can't be parsed. Previously a standard `OverflowError` was raised in such cases.
+- Added `JSONPathValueError`, which is raised when extremely large numeric literals can't be parsed. Previously a standard `OverflowError` or `ValueError` was raised in such cases.
 
 - Fixed handling of JSONPath expressions with many segments (hundreds). Previously we would get a `RecursionError` at evaluation time from deeply nested generator functions. Now we materialize internal node lists every 100 segments to avoid the recursion error.
 

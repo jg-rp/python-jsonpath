@@ -17,11 +17,12 @@ from typing import Union
 from jsonpath.function_extensions.filter_function import ExpressionType
 from jsonpath.function_extensions.filter_function import FilterFunction
 
+from .exceptions import JSONPathIndexError
 from .exceptions import JSONPathNameError
-from .exceptions import JSONPathOverflowError
 from .exceptions import JSONPathRecursionError
 from .exceptions import JSONPathSyntaxError
 from .exceptions import JSONPathTypeError
+from .exceptions import JSONPathValueError
 from .filter import CURRENT_KEY
 from .filter import FALSE
 from .filter import NIL
@@ -461,7 +462,7 @@ class Parser:
                         IndexSelector(
                             env=self.env,
                             token=token,
-                            index=int(token.value),
+                            index=self.parse_i_json_int(token),
                             singular=singular,
                         )
                     )
@@ -556,7 +557,7 @@ class Parser:
 
         # 1: or :
         if _maybe_index(stream.current()):
-            start = int(stream.current().value)
+            start = self.parse_i_json_int(stream.current())
             stream.next()
 
         stream.skip_whitespace()
@@ -566,7 +567,7 @@ class Parser:
 
         # 1 or 1: or : or ?
         if _maybe_index(stream.current()):
-            stop = int(stream.current().value)
+            stop = self.parse_i_json_int(stream.current())
             stream.next()
             stream.skip_whitespace()
             if stream.current().kind == TOKEN_COLON:
@@ -578,7 +579,7 @@ class Parser:
         # 1 or ?
         stream.skip_whitespace()
         if _maybe_index(stream.current()):
-            step = int(stream.current().value)
+            step = self.parse_i_json_int(stream.current())
             stream.next()
 
         return SliceSelector(
@@ -636,6 +637,25 @@ class Parser:
     def parse_string_literal(self, stream: TokenStream) -> BaseExpression:
         return StringLiteral(value=self._decode_string_literal(stream.next()))
 
+    def parse_i_json_int(self, token: Token) -> int:
+        value = token.value
+
+        if len(value) > 1 and value.startswith(("0", "-0")):
+            raise JSONPathIndexError(
+                f"invalid index {value!r}",
+                token=token,
+            )
+
+        try:
+            n = int(value)
+        except ValueError as err:
+            raise JSONPathValueError(str(err), token=token) from err
+
+        if n < self.env.min_int_index or n > self.env.max_int_index:
+            raise JSONPathIndexError(f"index out of range {n}", token=token)
+
+        return n
+
     def parse_integer_literal(self, stream: TokenStream) -> BaseExpression:
         token = stream.next()
         value = token.value
@@ -645,10 +665,8 @@ class Parser:
 
         # Convert to float first to handle scientific notation.
         f = float(value)
-        if f == math.inf:
-            raise JSONPathOverflowError(
-                "cannot convert float infinity to integer", token
-            )
+        if math.isinf(f):
+            raise JSONPathValueError("cannot convert float infinity to integer", token)
 
         return IntegerLiteral(value=int(f))
 
