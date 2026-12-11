@@ -289,7 +289,6 @@ class SliceSelector(JSONPathSelector):
         step: Optional[int] = None,
     ) -> None:
         super().__init__(env=env, token=token)
-        self._check_range(start, stop, step)
         self.slice = slice(start, stop, step)
 
     def __str__(self) -> str:
@@ -307,13 +306,6 @@ class SliceSelector(JSONPathSelector):
 
     def __hash__(self) -> int:
         return hash((str(self), self.token))
-
-    def _check_range(self, *indices: Optional[int]) -> None:
-        for i in indices:
-            if i is not None and (
-                i < self.env.min_int_index or i > self.env.max_int_index
-            ):
-                raise JSONPathIndexError("index out of range", token=self.token)
 
     def resolve(self, node: JSONPathMatch) -> Iterable[JSONPathMatch]:
         if not isinstance(node.obj, Sequence) or self.slice.step == 0:
