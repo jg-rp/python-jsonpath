@@ -4,7 +4,7 @@ on: [push, pull_request]
 jobs:
   test:
     name: Python 3.8 tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out repository
@@ -15,7 +15,7 @@ jobs:
       - name: Set up Python 3.8
         uses: actions/setup-python@v7
         with:
-          python-version: "3.8"
+          python-version: "3.8.18"
 
       - name: Create virtual environment
         run: |
