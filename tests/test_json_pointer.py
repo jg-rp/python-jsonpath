@@ -1,5 +1,7 @@
 """JSONPointer test cases."""
 
+from __future__ import annotations
+
 from io import StringIO
 from typing import List
 from typing import Union

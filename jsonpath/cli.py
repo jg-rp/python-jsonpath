@@ -1,5 +1,7 @@
 """JSONPath, JSON Pointer and JSON Patch command line interface."""
 
+from __future__ import annotations
+
 import argparse
 import json
 import sys

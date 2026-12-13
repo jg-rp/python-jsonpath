@@ -14,7 +14,6 @@ from typing import Iterable
 from typing import Optional
 from typing import Union
 
-from .exceptions import JSONPathIndexError
 from .exceptions import JSONPathSyntaxError
 from .exceptions import JSONPathTypeError
 from .match import NodeList
