@@ -1,0 +1,32 @@
+name: Test Python 3.8
+on: [push, pull_request]
+
+jobs:
+  test:
+    name: Python 3.8 tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up Python 3.8
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.8"
+
+      - name: Create virtual environment
+        run: |
+          python -m venv .venv
+
+      - name: Install dependencies
+        run: |
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install "pytest==8.3.5"
+          .venv/bin/python -m pip install -e .
+
+      - name: Run tests
+        run: |
+          .venv/bin/python -m pytest
