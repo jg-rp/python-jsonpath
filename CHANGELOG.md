@@ -1,5 +1,9 @@
 # Python JSONPath Change Log
 
+## Version 2.4.1
+
+Fixed type annotation for Python 3.8.
+
 ## Version 2.4.0
 
 **Fixes**
