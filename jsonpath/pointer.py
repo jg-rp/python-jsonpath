@@ -115,8 +115,7 @@ class JSONPointer:
 
         Return `None` if key can't be converted to an index.
         """
-        # Reject indexes that start with a zero.
-        if len(key) > 1 and key.startswith("0"):
+        if re.fullmatch(r"0|-?[1-9][0-9]*", key) is None:
             return None
 
         try:
