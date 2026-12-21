@@ -680,7 +680,7 @@ def _unescape(escaped: str) -> str:  # noqa: PLR0912
         part = parts[pos]
         pos += 1
 
-        if part.startswith("\\u"):
+        if _RE_ESCAPE_U.fullmatch(part):
             code_point = int(part[2:], 16)  # noqa: FURB166
 
             if _is_low_surrogate(code_point):
@@ -689,19 +689,12 @@ def _unescape(escaped: str) -> str:  # noqa: PLR0912
                 continue
 
             if _is_high_surrogate(code_point):
-                if pos >= length:
+                if pos >= length or not _RE_ESCAPE_U.fullmatch(parts[pos]):
                     # Missing low surrogate
                     unescaped.append(part)
                     continue
 
                 next_part = parts[pos]
-                pos += 1
-
-                if not (len(next_part) == 6 and next_part.startswith("\\u")):  # noqa: PLR2004
-                    # Missing low surrogate
-                    unescaped.append(part)
-                    continue
-
                 low_surrogate = int(next_part[2:], 16)  # noqa: FURB166
 
                 if not _is_low_surrogate(low_surrogate):
@@ -709,6 +702,7 @@ def _unescape(escaped: str) -> str:  # noqa: PLR0912
                     unescaped.append(part)
                     continue
 
+                pos += 1
                 code_point = 0x10000 + (
                     ((code_point & 0x03FF) << 10) | (low_surrogate & 0x03FF)
                 )

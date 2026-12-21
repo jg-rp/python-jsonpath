@@ -364,3 +364,21 @@ def test_unicode_pointer_tokens(
     p_unescaped = JSONPointer(pointer, unicode_escape=True)
     assert p_unescaped.resolve(data) == want_unescaped
     assert str(p_unescaped) == _unescape(pointer)
+
+
+@pytest.mark.parametrize(
+    ("pointer", "expected"),
+    [
+        (r"/a\ud800b/c", (r"a\ud800b", "c")),
+        (r"/\u0041\u12", (r"A\u12",)),
+        (r"/\u0041\users", (r"A\users",)),
+        (r"/\ud800\u0041", (r"\ud800A",)),
+        (r"/\ud800\ud83d\ude00", (r"\ud800😀",)),
+        (r"/\ud800\users", (r"\ud800\users",)),
+        (r"/\udc00/end", (r"\udc00", "end")),
+    ],
+)
+def test_invalid_unicode_escapes_preserve_pointer_parts(
+    pointer: str, expected: tuple[str, ...]
+) -> None:
+    assert JSONPointer(pointer, unicode_escape=True).parts == expected
