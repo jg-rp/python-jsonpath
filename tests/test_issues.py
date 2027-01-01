@@ -7,6 +7,7 @@ from jsonpath import JSONPathSyntaxError
 from jsonpath import JSONPathTypeError
 from jsonpath import JSONPathValueError
 from jsonpath import JSONPointerIndexError
+from jsonpath import JSONPointerTypeError
 from jsonpath import findall
 from jsonpath import pointer
 
@@ -208,5 +209,5 @@ def test_issue_147() -> None:
 @pytest.mark.parametrize("key", ["+1", " 1", "1 ", "１", "-0"])
 def test_issue_153(key: str) -> None:
     data = {"a": [1, 2, 3]}
-    with pytest.raises(pointer.JSONPointerTypeError):
+    with pytest.raises(JSONPointerTypeError):
         pointer.JSONPointer("/a/" + key).resolve(data)
