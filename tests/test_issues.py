@@ -1,3 +1,5 @@
+from typing import List
+
 import pytest
 
 from jsonpath import JSONPatch
@@ -211,3 +213,37 @@ def test_issue_153(key: str) -> None:
     data = {"a": [1, 2, 3]}
     with pytest.raises(JSONPointerTypeError):
         pointer.JSONPointer("/a/" + key).resolve(data)
+
+
+@pytest.mark.parametrize(
+    ("expr", "data"),
+    [
+        ("$[?count(@.*) || @.a]", [{"a": 1}]),
+        ("$[?length(@.a) && @.a]", [{"a": "x"}]),
+    ],
+)
+def test_issue_155_1(expr: str, data: List[object]) -> None:
+    with pytest.raises(JSONPathTypeError):
+        WELL_TYPED_ENV.findall(expr, data)
+
+
+@pytest.mark.parametrize(
+    ("expr", "data"),
+    [
+        ("$.a[0:2]", {"a": "xyz"}),
+        ("$..[:]", {"a": "xy"}),
+    ],
+)
+def test_issue_155_2(expr: str, data: List[object]) -> None:
+    assert WELL_TYPED_ENV.findall(expr, data) == []
+
+
+@pytest.mark.parametrize(
+    ("expr", "data", "want"),
+    [
+        ("$[?@]", [0, "", False, None, 1, [], {}], [0, "", False, None, 1, [], {}]),
+        ("$[?!@]", [0, "", False, None, 1], []),
+    ],
+)
+def test_issue_155_3(expr: str, data: List[object], want: List[object]) -> None:
+    assert WELL_TYPED_ENV.findall(expr, data) == want

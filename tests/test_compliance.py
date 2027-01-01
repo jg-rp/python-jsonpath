@@ -87,7 +87,7 @@ def invalid_cases() -> List[Case]:
 
 @pytest.fixture(scope="module")
 def env() -> JSONPathEnvironment:
-    env_ = JSONPathEnvironment(strict=True)
+    env_ = JSONPathEnvironment(strict=True, well_typed=True)
     env_.function_extensions["match"] = Match(check_iregexp=True, escape_anchors=True)
     env_.function_extensions["search"] = Search(check_iregexp=True, escape_anchors=True)
     return env_

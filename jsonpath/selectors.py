@@ -307,7 +307,11 @@ class SliceSelector(JSONPathSelector):
         return hash((str(self), self.token))
 
     def resolve(self, node: JSONPathMatch) -> Iterable[JSONPathMatch]:
-        if not isinstance(node.obj, Sequence) or self.slice.step == 0:
+        if (
+            isinstance(node.obj, str)
+            or not isinstance(node.obj, Sequence)
+            or self.slice.step == 0
+        ):
             return
 
         for norm_index, obj in zip(  # noqa: B905
@@ -319,7 +323,11 @@ class SliceSelector(JSONPathSelector):
             yield match
 
     async def resolve_async(self, node: JSONPathMatch) -> AsyncIterable[JSONPathMatch]:
-        if not isinstance(node.obj, Sequence) or self.slice.step == 0:
+        if (
+            isinstance(node.obj, str)
+            or not isinstance(node.obj, Sequence)
+            or self.slice.step == 0
+        ):
             return
 
         for norm_index, obj in zip(  # noqa: B905

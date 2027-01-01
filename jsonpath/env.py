@@ -584,8 +584,8 @@ class JSONPathEnvironment:
         Returns:
             `True` if the object exists and is not `False` or `0`.
         """
-        if isinstance(obj, NodeList) and len(obj) == 0:
-            return False
+        if isinstance(obj, NodeList):
+            return len(obj) > 0
         if obj is UNDEFINED:
             return False
         if obj is None:
