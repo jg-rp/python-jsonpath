@@ -667,7 +667,7 @@ def resolve(
         raise
 
 
-_RE_ESCAPE_U = re.compile(r"(\\u[0-9a-fA-F]{4})")
+_RE_ESCAPE_U = re.compile(r"(\\u[0-9a-fA-F]{4}|\\u)")
 
 
 def _unescape(escaped: str) -> str:  # noqa: PLR0912
@@ -680,8 +680,8 @@ def _unescape(escaped: str) -> str:  # noqa: PLR0912
         part = parts[pos]
         pos += 1
 
-        if part.startswith("\\u"):
-            code_point = int(part[2:], 16)  # noqa: FURB166
+        if part.startswith("\\u") and part != "\\u":
+            code_point = int(part[2:], 16)
 
             if _is_low_surrogate(code_point):
                 # Invalid low surrogate
@@ -695,20 +695,20 @@ def _unescape(escaped: str) -> str:  # noqa: PLR0912
                     continue
 
                 next_part = parts[pos]
-                pos += 1
 
                 if not (len(next_part) == 6 and next_part.startswith("\\u")):  # noqa: PLR2004
                     # Missing low surrogate
                     unescaped.append(part)
                     continue
 
-                low_surrogate = int(next_part[2:], 16)  # noqa: FURB166
+                low_surrogate = int(next_part[2:], 16)
 
                 if not _is_low_surrogate(low_surrogate):
                     # Not a low surrogate
                     unescaped.append(part)
                     continue
 
+                pos += 1
                 code_point = 0x10000 + (
                     ((code_point & 0x03FF) << 10) | (low_surrogate & 0x03FF)
                 )

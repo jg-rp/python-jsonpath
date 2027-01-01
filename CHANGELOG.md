@@ -12,6 +12,8 @@
 
 - Fixed handling of relative JSONPath filter queries. In some cases we were testing relative query (`@`) results for truthiness instead of existence. See [#155](https://github.com/jg-rp/python-jsonpath/issues/155).
 
+- Fixed unescaping of JSON-like UTF-16 escape sequences in JSON Pointers when the `unicode_escape` option is `True`. See [#156](https://github.com/jg-rp/python-jsonpath/issues/156).
+
 ## Version 2.4.1
 
 Fixed type annotations for Python 3.8.

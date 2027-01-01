@@ -1,4 +1,5 @@
 from typing import List
+from typing import Tuple
 
 import pytest
 
@@ -247,3 +248,19 @@ def test_issue_155_2(expr: str, data: List[object]) -> None:
 )
 def test_issue_155_3(expr: str, data: List[object], want: List[object]) -> None:
     assert WELL_TYPED_ENV.findall(expr, data) == want
+
+
+@pytest.mark.parametrize(
+    ("p", "want"),
+    [
+        (r"/a\ud800b/c", ("a\\ud800b", "c")),
+        (r"/A\u12", ("A\\u12",)),
+    ],
+)
+def test_issue_156(p: str, want: Tuple[str, ...]) -> None:
+    assert pointer.JSONPointer(p, unicode_escape=True).parts == want
+
+
+def test_issue_156_2() -> None:
+    assert pointer.resolve(r"/A\users", {"A\\users": 1}, unicode_escape=True) == 1
+    assert pointer.resolve(r"/A\users", {"A\\users": 1}) == 1
