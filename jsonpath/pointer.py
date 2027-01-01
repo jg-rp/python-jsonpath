@@ -115,14 +115,14 @@ class JSONPointer:
 
         Return `None` if key can't be converted to an index.
         """
-        # Reject indexes that start with a zero.
-        if len(key) > 1 and key.startswith("0"):
+        # Allow index negation, which is not allowed by the spec, to be handled by
+        # subsequent min_int_index check.
+        k = key[1:] if key[0] == "-" else key
+
+        if not (key == "0" or (k.isascii() and k.isdecimal() and k[0] != "0")):
             return None
 
-        try:
-            index = int(key)
-        except ValueError:
-            return None
+        index = int(key)
 
         if index < self.min_int_index or index > self.max_int_index:
             raise JSONPointerIndexError(
