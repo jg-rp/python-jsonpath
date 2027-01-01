@@ -1,8 +1,14 @@
 # Python JSONPath Change Log
 
+## Version 2.4.2 (unreleased)
+
+**Fixes**
+
+- Fixed JSON Pointer index validation. Previously we passed pointer tokens to Python's `int` function without confirming the token conforms to RFC 6901 array index syntax. See [#153](https://github.com/jg-rp/python-jsonpath/issues/153).
+
 ## Version 2.4.1
 
-Fixed type annotation for Python 3.8.
+Fixed type annotations for Python 3.8.
 
 ## Version 2.4.0
 

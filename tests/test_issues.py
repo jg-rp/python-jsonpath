@@ -203,3 +203,10 @@ def test_issue_147() -> None:
 
     p = pointer.RelativeJSONPointer("0-1#").to("/foo/1")
     assert p.resolve({"foo": ["bar", "baz"]}) == 0
+
+
+@pytest.mark.parametrize("key", ["+1", " 1", "1 ", "１", "-0"])
+def test_issue_153(key: str) -> None:
+    data = {"a": [1, 2, 3]}
+    with pytest.raises(pointer.JSONPointerTypeError):
+        pointer.JSONPointer("/a/" + key).resolve(data)
