@@ -118,41 +118,6 @@ if TYPE_CHECKING:
 
 # ruff: noqa: D102
 
-INVALID_NAME_SELECTOR_CHARS = [
-    "\x00",
-    "\x01",
-    "\x02",
-    "\x03",
-    "\x04",
-    "\x05",
-    "\x06",
-    "\x07",
-    "\x08",
-    "\t",
-    "\n",
-    "\x0b",
-    "\x0c",
-    "\r",
-    "\x0e",
-    "\x0f",
-    "\x10",
-    "\x11",
-    "\x12",
-    "\x13",
-    "\x14",
-    "\x15",
-    "\x16",
-    "\x17",
-    "\x18",
-    "\x19",
-    "\x1a",
-    "\x1b",
-    "\x1c",
-    "\x1d",
-    "\x1e",
-    "\x1f",
-]
-
 _RE_FLOAT = re.compile(
     r"-?([1-9][0-9]*|0)\.[0-9]+(?:[eE][+-]?[0-9]+)?|-?([1-9][0-9]*|0)[eE]-[0-9]+"
 )
@@ -243,11 +208,6 @@ class Parser:
         "m": re.M,
         "s": re.S,
     }
-
-    _INVALID_NAME_SELECTOR_CHARS = f"[{''.join(INVALID_NAME_SELECTOR_CHARS)}]"
-    RE_INVALID_NAME_SELECTOR = re.compile(
-        rf'(?:(?!(?<!\\)"){_INVALID_NAME_SELECTOR_CHARS})'
-    )
 
     def __init__(self, *, env: JSONPathEnvironment) -> None:
         self.env = env
@@ -711,18 +671,8 @@ class Parser:
             self._raise_for_non_comparable_function(right, token)
 
         if operator not in self.INFIX_LITERAL_OPERATORS:
-            if isinstance(left, (FilterExpressionLiteral, Nil)):
-                raise JSONPathSyntaxError(
-                    "filter expression literals outside of "
-                    "function expressions must be compared",
-                    token=token,
-                )
-            if isinstance(right, (FilterExpressionLiteral, Nil)):
-                raise JSONPathSyntaxError(
-                    "filter expression literals outside of "
-                    "function expressions must be compared",
-                    token=token,
-                )
+            self._raise_for_not_compared(left, token)
+            self._raise_for_not_compared(right, token)
 
         return InfixExpression(left, operator, right)
 

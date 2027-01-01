@@ -12,7 +12,6 @@ from typing import Callable
 from typing import Generic
 from typing import Iterable
 from typing import List
-from typing import Mapping
 from typing import Pattern
 from typing import Sequence
 from typing import TypeVar
@@ -559,34 +558,22 @@ class RelativeFilterQuery(FilterQuery):
         return "@" + str(self.path)[1:]
 
     def evaluate(self, context: FilterContext) -> object:
-        if isinstance(context.current, str) or not isinstance(
-            context.current, (Sequence, Mapping)
-        ):
-            if self.path.empty():
-                return context.current
-            return NodeList()
-
         return NodeList(
             self.path.finditer(
-                context.current,
+                context.current,  # type: ignore
                 filter_context=context.extra_context,
+                filter_query=True,
             )
         )
 
     async def evaluate_async(self, context: FilterContext) -> object:
-        if isinstance(context.current, str) or not isinstance(
-            context.current, (Sequence, Mapping)
-        ):
-            if self.path.empty():
-                return context.current
-            return NodeList()
-
         return NodeList(
             [
                 match
                 async for match in await self.path.finditer_async(
-                    context.current,
+                    context.current,  # type: ignore
                     filter_context=context.extra_context,
+                    filter_query=True,
                 )
             ]
         )
@@ -611,6 +598,7 @@ class RootFilterQuery(FilterQuery):
             self.path.finditer(
                 context.root,
                 filter_context=context.extra_context,
+                filter_query=True,
             )
         )
 
@@ -621,6 +609,7 @@ class RootFilterQuery(FilterQuery):
                 async for match in await self.path.finditer_async(
                     context.root,
                     filter_context=context.extra_context,
+                    filter_query=True,
                 )
             ]
         )

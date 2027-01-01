@@ -95,7 +95,11 @@ class JSONPath:
         ]
 
     def finditer(
-        self, data: JSONData, *, filter_context: Optional[FilterContextVars] = None
+        self,
+        data: JSONData,
+        *,
+        filter_context: Optional[FilterContextVars] = None,
+        filter_query: bool = False,
     ) -> Iterable[JSONPathMatch]:
         """Generate `JSONPathMatch` objects for each match.
 
@@ -107,6 +111,8 @@ class JSONPath:
                 or `Mapping` interfaces.
             filter_context: Arbitrary data made available to filters using
                 the _filter context_ selector.
+            filter_query: If True, indicates that this path is being evaluated as a
+                filter query.
 
         Returns:
             An iterator yielding `JSONPathMatch` objects for each match.
@@ -118,7 +124,11 @@ class JSONPath:
             JSONPathRecursionError: If `max_recursion_depth` is reached with
                 the descendent segment.
         """
-        _data = load_data(data)
+        if filter_query:
+            _data = data
+        else:
+            _data = load_data(data)
+
         path = self.env.pseudo_root_token if self.pseudo_root else self.env.root_token
 
         matches: Iterable[JSONPathMatch] = [
@@ -128,7 +138,7 @@ class JSONPath:
                 parent=None,
                 path=path,
                 parts=(),
-                root=_data,
+                root=_data,  # type: ignore
             )
         ]
 
@@ -157,10 +167,18 @@ class JSONPath:
         ]
 
     async def finditer_async(
-        self, data: JSONData, *, filter_context: Optional[FilterContextVars] = None
+        self,
+        data: JSONData,
+        *,
+        filter_context: Optional[FilterContextVars] = None,
+        filter_query: bool = False,
     ) -> AsyncIterable[JSONPathMatch]:
         """An async version of `finditer()`."""
-        _data = load_data(data)
+        if filter_query:
+            _data = data
+        else:
+            _data = load_data(data)
+
         path = self.env.pseudo_root_token if self.pseudo_root else self.env.root_token
 
         async def root_iter() -> AsyncIterable[JSONPathMatch]:
@@ -170,7 +188,7 @@ class JSONPath:
                 parent=None,
                 path=path,
                 parts=(),
-                root=_data,
+                root=_data,  # type: ignore
             )
 
         matches: AsyncIterable[JSONPathMatch] = root_iter()

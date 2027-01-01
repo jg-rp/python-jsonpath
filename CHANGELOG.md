@@ -6,6 +6,12 @@
 
 - Fixed JSON Pointer index validation. Previously we passed pointer tokens to Python's `int` function without confirming the token conforms to RFC 6901 array index syntax. See [#153](https://github.com/jg-rp/python-jsonpath/issues/153).
 
+- Fixed validation of JSONPath of logical expressions. Previously we allowed function expression operands returning a ValueType. The spec requires values types to be compared as part of a comparison expression. Now we raise a `JSONPathTypeError` in such cases. See [#155](https://github.com/jg-rp/python-jsonpath/issues/155).
+
+- Fixed the JSONPath slice selector. Previously we were selecting substrings from string values. Now we select nothing when trying to slice a string. See [#155](https://github.com/jg-rp/python-jsonpath/issues/155).
+
+- Fixed handling of relative JSONPath filter queries. In some cases we were testing relative query (`@`) results for truthiness instead of existence. See [#155](https://github.com/jg-rp/python-jsonpath/issues/155).
+
 ## Version 2.4.1
 
 Fixed type annotations for Python 3.8.
